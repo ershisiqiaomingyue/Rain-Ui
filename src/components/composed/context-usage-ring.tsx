@@ -4,6 +4,7 @@ import * as React from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Button } from "../ui/button"
 import { cn } from "../../lib/utils"
+import { Tooltip } from "../../../components/ui/Tooltip"
 
 export type ContextSegment = {
   id: string
@@ -116,12 +117,17 @@ export function ContextUsageRing({
       colorClass: "bg-primary",
     },
   ]
+  const reportedSegments = segments.filter((segment) => segment.tokens != null)
+  const usageHint = anomaly
+    ? "上下文读数自相矛盾"
+    : `上下文用量 ${displayPercent}（~${formatTokens(tokens)} / ${formatTokens(capacity)}）${hint ? `；${hint}` : ""}`
 
   return (
     <Popover open={open} onOpenChange={(next) => {
       setOpen(next)
       if (next) onRefresh?.()
     }}>
+      <Tooltip asChild content={usageHint}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -132,11 +138,7 @@ export function ContextUsageRing({
             open && "bg-muted text-foreground",
             className
           )}
-          title={
-            anomaly
-              ? "上下文读数自相矛盾"
-              : `上下文用量 ${displayPercent}（~${formatTokens(tokens)} / ${formatTokens(capacity)}）${hint ? `；${hint}` : ""}`
-          }
+          aria-label="上下文用量"
         >
           <span className="relative flex size-6 shrink-0 items-center justify-center">
             <svg className="-rotate-90" viewBox="0 0 20 20" width="22" height="22">
@@ -170,6 +172,7 @@ export function ContextUsageRing({
           <span className="font-mono text-xs tabular-nums">{displayPercent}</span>
         </Button>
       </PopoverTrigger>
+      </Tooltip>
 
       <PopoverContent
         side="top"
@@ -188,28 +191,36 @@ export function ContextUsageRing({
         </div>
 
         <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
-          {segments.map((seg) => (
+          {reportedSegments.map((seg) => (
             <div
               key={seg.id}
               className={cn("h-full transition-all duration-300", seg.colorClass)}
               style={{ width: `${Math.min(100, Math.max(0, seg.percent ?? 0))}%` }}
             />
           ))}
+          {reportedSegments.length === 0 && computedPercent != null && (
+            <div className="h-full rounded-full bg-primary"
+              style={{ width: `${Math.min(100, Math.max(0, computedPercent))}%` }} />
+          )}
         </div>
 
-        <ul className="space-y-2 text-xs">
-          {segments.map((seg) => (
+        {reportedSegments.length > 0 ? <ul className="space-y-2 text-xs">
+          {reportedSegments.map((seg) => (
             <li key={seg.id} className="flex items-center justify-between text-muted-foreground">
               <span className="flex items-center gap-2">
                 <span className={cn("size-2 rounded-[2px]", seg.colorClass)} />
                 {seg.label}
               </span>
               <span className="font-mono text-[11px] tabular-nums text-foreground">
-                {seg.tokens != null ? `~${formatTokens(seg.tokens)}` : "—"}
+                ~{formatTokens(seg.tokens)}
               </span>
             </li>
           ))}
-        </ul>
+        </ul> : (
+          <p className="text-xs text-muted-foreground">
+            {tokens != null || computedPercent != null ? "引擎未提供分类明细" : "等待引擎上报用量"}
+          </p>
+        )}
 
         {(readingModelId || hint) && (
           <div className="space-y-1 border-t border-border/60 pt-1.5 text-[10.5px] text-muted-foreground/80">

@@ -79,8 +79,8 @@ import { readAppTheme, setAppTheme, toggleAppTheme, subscribeAppTheme } from "ra
 - `modelKey` 标识当前文件，`retainedModelKeys` 指定仍然打开的文件；模型、撤销栈、光标位置按实例隔离，关闭标签和卸载时释放。
 - `theme` 与 `options`（字体、字号、行高）由宿主按 token 提供，未传字体时使用库等宽字体 token。
 - 补全列表使用界面字体、紧凑控件行高和 AppIcon 语义图标，不改变代码正文的字体；候选定位、键盘选择及插入仍由 Monaco 处理。
-- `onReady` 提供 `focus()` / `revealMatch(start, end)`，搜索范围使用原始文本 UTF-16 偏移；定位不会抢走搜索框焦点。
-- `onOpenFind` / `onSave` 接管 Ctrl/Cmd+F / S；未传查找回调时保留 Monaco 原生查找。
+- `onReady` 提供 `focus()` / `revealMatch(start, end)` / `selectionRange()`，搜索范围使用原始文本 UTF-16 偏移；定位不会抢走搜索框焦点。
+- `onOpenFind(selection)` / `onSave` 接管 Ctrl/Cmd+F（含 Ctrl/Cmd+Shift+F）/ S；查找回调带上编辑器当前选区（`{ start, end, text }`，偏移同样按原始文本算，无选区为 `null`），供宿主「选中即搜索」预填并从那处命中继续；未传查找回调时保留 Monaco 原生查找。
 - `onChange` 返回模型当前换行格式与 BOM；常规 LF / CRLF 不因编辑器接入互相转换。Monaco 模型不保留混合换行风格。
 
 

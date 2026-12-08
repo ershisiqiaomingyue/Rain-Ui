@@ -5,8 +5,8 @@ export type AccessMode = "ask" | "risk" | "full";
 
 const modes = [
   // 描述一律压到一行：菜单是选档位用的，不是说明书，长了就没人读。
-  { value: "ask", label: "请求批准", description: "执行命令、写入文件时始终询问" },
-  { value: "risk", label: "替我审批", description: "只读操作自动执行，其余请求批准" },
+  { value: "ask", label: "请求批准", description: "受控操作先询问，包括工作区文件访问" },
+  { value: "risk", label: "替我审批", description: "工作区内只读自动通过，写入或访问外部路径时询问" },
   // G3-D：语义诚实——这是权限模式不是沙盒。full = 完全信任（无隔离）：
   // 模型生成的命令与你本人的权限完全相同，没有任何强制边界兜底。
   { value: "full", label: "完全信任（无隔离）", description: "以你的完整权限执行，无沙箱隔离" },

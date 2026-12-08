@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Slot } from "@radix-ui/react-slot";
 
 /**
  * 气泡提示。
@@ -9,20 +10,21 @@ import { createPortal } from "react-dom";
  * 其实是气泡本身太宽。现在气泡宽度由内容决定（上限 320px），位置在挂载后按
  * 实测尺寸摆放，并且真的会翻到下方。
  */
-export function Tooltip({ content, children, className = "" }: {
+export function Tooltip({ content, children, className = "", asChild = false, anchorElement }: {
   content: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
+  asChild?: boolean;
+  /** An existing trigger managed by the caller (e.g. delegated tooltip events). */
+  anchorElement?: HTMLElement;
 }) {
   const id = useId();
-  const trigger = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<{ x: number; top: number; bottom: number }>();
   const [position, setPosition] = useState<React.CSSProperties>();
 
-  const show = () => {
-    const rect = trigger.current?.getBoundingClientRect();
-    if (!rect) return;
+  const show = (event: React.SyntheticEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
     setAnchor({ x: rect.left + rect.width / 2, top: rect.top, bottom: rect.bottom });
   };
   const hide = () => {
@@ -34,14 +36,28 @@ export function Tooltip({ content, children, className = "" }: {
 
   useLayoutEffect(() => {
     const tip = bubble.current;
-    if (!anchor || !tip) return;
+    const rect = anchorElement?.getBoundingClientRect();
+    const target = rect ? { x: rect.left + rect.width / 2, top: rect.top, bottom: rect.bottom } : anchor;
+    if (!target || !tip) return;
     const { width, height } = tip.getBoundingClientRect();
     const margin = 8;
     const gap = 8;
-    const left = Math.max(margin, Math.min(anchor.x - width / 2, window.innerWidth - width - margin));
-    const top = anchor.top > height + gap + margin ? anchor.top - height - gap : anchor.bottom + gap;
+    const left = Math.max(margin, Math.min(target.x - width / 2, window.innerWidth - width - margin));
+    const top = target.top > height + gap + margin ? target.top - height - gap : target.bottom + gap;
     setPosition({ left, top });
-  }, [anchor]);
+  }, [anchor, anchorElement, content]);
+
+  useEffect(() => {
+    if (!anchorElement) return;
+    const attribute = "aria-describedby";
+    const read = () => (anchorElement.getAttribute(attribute) || "").split(/\s+/).filter(Boolean);
+    anchorElement.setAttribute(attribute, [...read(), id].join(" "));
+    return () => {
+      const rest = read().filter((item) => item !== id);
+      if (rest.length) anchorElement.setAttribute(attribute, rest.join(" "));
+      else anchorElement.removeAttribute(attribute);
+    };
+  }, [anchorElement, id]);
 
   useEffect(() => {
     if (!anchor) return;
@@ -57,18 +73,21 @@ export function Tooltip({ content, children, className = "" }: {
     };
   }, [anchor]);
 
+  const Trigger = asChild ? Slot : "span";
   return (
-    <span
-      ref={trigger}
-      className={`ui-tooltip-trigger ${className}`}
+    <>
+    {!anchorElement && <Trigger
+      className={asChild ? className || undefined : `ui-tooltip-trigger ${className}`}
       aria-describedby={anchor ? id : undefined}
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}
       onBlur={hide}
+      onPointerDown={hide}
     >
       {children}
-      {anchor && createPortal(
+    </Trigger>}
+      {(anchorElement || anchor) && createPortal(
         <span
           ref={bubble}
           id={id}
@@ -80,6 +99,6 @@ export function Tooltip({ content, children, className = "" }: {
         </span>,
         document.body,
       )}
-    </span>
+    </>
   );
 }

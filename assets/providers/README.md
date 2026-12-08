@@ -1,7 +1,7 @@
 # Provider Icons
 
-Except for the OpenAI vector listed below, assets were retrieved from the
-providers' official websites on 2026-10-03. These are
+The original favicon set was retrieved from providers' official websites
+on 2026-10-03. These marks are
 bundled locally so rendering does not require external network requests.
 Raster icons larger than 64 px were resized to 64 px without changing the mark.
 The white backgrounds of the Claude and Qwen favicons were made transparent
@@ -21,6 +21,9 @@ favicon does not imply an unrestricted license or provider endorsement.
 | mimo.png | https://cdn.cnbj1.fds.api.mi-img.com/aife/mimo-blog-fe/doc_build/mimo.ico |
 | gemini.png | https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png |
 | grok.png | https://grok.com/images/android-chrome-192x192.png |
+| qoder.png | https://img.alicdn.com/imgextra/i4/O1CN01QkSxiCocd3D0prc8_!!6000000008124-2-tps-412-412.png (favicon linked by https://qoder.com/) |
+| zcode.png | https://github.com/zai-org/ZCode/blob/a4b4445141eb7d3b3e99eada9292775383bfc44e/packages/desktop/build/icons/64x64.png (official desktop app icon) |
+| opencode.png | https://opencode.ai/favicon-96x96-v3.png |
 
 The monochrome OpenAI vector was retrieved from Simple Icons on 2026-10-09.
-The other assets above were retrieved from the providers' official websites.
+The Qoder, ZCode, and OpenCode marks were added from the official sites on 2026-12-03.

@@ -9,8 +9,7 @@ import { IMAGE_MARKS, type ProviderMarkId } from "./provider-marks"
  * 模型服务商品牌标：20px 上下，回答「这是谁的模型」——一个词标在这件事上很差
  * （Anthropic 和 OpenAI 是一排里最长的字符串），一枚 20px 的彩标先于名字被认出。
  *
- * 十枚标全部来自 Android-Toolkit（rust-module）Settings → Agent 实际在用的资产，
- * base64 内联（provider-marks.ts）：运行时零请求、零依赖，那边换资产重新生成即可。
+ * 图标来源见 assets/providers/README.md，内联数据在 provider-marks.ts。
  *
  * 单色品牌（OpenAI）按 Android-Toolkit 的画法走「蒙版 + 墨色底」：图形本身当
  * mask，底色取 currentColor —— 深色主题浅墨、浅色主题深墨，自动跟随主题。
@@ -37,6 +36,9 @@ export const PROVIDER_NAMES: Record<ProviderId, string> = {
   gemini: "Gemini",
   grok: "Grok",
   workbuddy: "WorkBuddy",
+  qoder: "Qoder",
+  zcode: "ZCode",
+  opencode: "OpenCode",
 }
 
 export interface ProviderLogoProps extends HTMLAttributes<HTMLElement> {

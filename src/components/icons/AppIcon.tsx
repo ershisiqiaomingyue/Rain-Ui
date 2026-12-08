@@ -74,6 +74,7 @@ export type AppIconName =
   | "shield-check"
   | "flag"
   | "maximize"
+  | "expand"
   | "monitor"
   | "server"
   | "app-window"
@@ -345,6 +346,8 @@ const BODIES: Record<AppIconName, string> = {
     "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5.025 21c.019-1.736.019-3.446.012-5.08m0 0c-.024-5.459-.124-10.058.158-11.877c.366-2.364 4.198-.213 8.775 1.555l2.063.89c1.518.653 3.686 1.816 2.733 3.173c-.392.559-1.206 1.199-2.708 1.906z\"/>",
   "maximize":
     "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.926 22.252V20.69c0-.403.127-.794.338-1.138c1.494-2.428 1.964-5.033 1.636-6.048c-1.043-2.163-4.524-3.014-6.14-3.217l1.037-5.165c.174-.82-.446-1.644-1.383-1.842s-1.84.306-2.013 1.125l-2.055 9.676l-2.571-1.64s-1.295-1.036-2.335 0c-1.039 1.037 0 2.328 0 2.328l3.909 5.008c.251.322.398.713.42 1.12l.071 1.32M7.33 1.852s2.219-.264 2.537.05c.245.241 0 2.46 0 2.46m0-2.46L6.898 4.84m-2.25 4.757s-2.22.264-2.538-.05c-.245-.241 0-2.46 0-2.46m0 2.46L5.08 6.61\"/>",
+  "expand":
+    "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3\"/></g>",
   "monitor":
     "<g fill=\"none\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.992 21h-8m8-18h-8c-2.828 0-4.242 0-5.121.879c-.879.878-.879 2.293-.879 5.121v2c0 2.828 0 4.243.879 5.121S5.164 17 7.992 17h8c2.829 0 4.243 0 5.121-.879c.88-.878.88-2.293.88-5.121V9c0-2.828 0-4.243-.88-5.121C20.236 3 18.822 3 15.993 3\"/><path d=\"M10.492 21v-4m3 0v4\"/></g>",
   "server":

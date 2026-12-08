@@ -8,6 +8,15 @@ import { appIconMask } from "../icons/AppIcon"
 export interface MonacoCodeEditorHandle {
   focus(): void
   revealMatch(start: number, end: number): void
+  /** 当前选区在源文本里的 UTF-16 偏移（与 revealMatch 同一坐标系）；没有选区时为 null。 */
+  selectionRange(): MonacoCodeEditorSelection | null
+}
+
+/** 编辑器选区：start/end 是源文本偏移，text 是选区内容。 */
+export interface MonacoCodeEditorSelection {
+  start: number
+  end: number
+  text: string
 }
 
 export interface MonacoCodeEditorProps {
@@ -25,7 +34,8 @@ export interface MonacoCodeEditorProps {
   onChange(value: string): void
   onReady?(handle: MonacoCodeEditorHandle | null): void
   onCompositionChange?(composing: boolean): void
-  onOpenFind?(): void
+  /** Ctrl+F / Ctrl+Shift+F：带上编辑器当前选区（无选区为 null），宿主可据此预填搜索框。 */
+  onOpenFind?(selection: MonacoCodeEditorSelection | null): void
   onSave?(): void
   matches?: readonly { start: number; end: number }[]
   currentMatch?: number
@@ -97,6 +107,18 @@ export function MonacoCodeEditor(props: MonacoCodeEditorProps) {
       fixedOverflowWidgets: true,
       padding: { top: 8, bottom: 8 },
     })
+    const selectionRange = (): MonacoCodeEditorSelection | null => {
+      const entry = instanceRef.current?.models.get(instanceRef.current.key ?? "")
+      const selection = editor.getSelection()
+      if (!entry || !selection || selection.isEmpty()) return null
+      // 模型里存的是剥掉 BOM 的正文，宿主的偏移量按带 BOM 的原文算，两端要补齐。
+      const delta = entry.bom ? 1 : 0
+      return {
+        start: entry.model.getOffsetAt(selection.getStartPosition()) + delta,
+        end: entry.model.getOffsetAt(selection.getEndPosition()) + delta,
+        text: entry.model.getValueInRange(selection),
+      }
+    }
     const handle: MonacoCodeEditorHandle = {
       focus: () => editor.focus(),
       revealMatch: (start, end) => {
@@ -108,6 +130,7 @@ export function MonacoCodeEditor(props: MonacoCodeEditorProps) {
         editor.setSelection(range)
         editor.revealRangeInCenterIfOutsideViewport(range)
       },
+      selectionRange,
     }
     const instance: EditorInstance = {
       editor, models: new Map(), key: null, syncing: false,
@@ -127,16 +150,18 @@ export function MonacoCodeEditor(props: MonacoCodeEditorProps) {
       editor.onDidCompositionEnd(() => { composing = false; latest.current.onCompositionChange?.(false) }),
       editor.onKeyDown(event => {
         const modifier = event.ctrlKey || event.metaKey
-        if (!modifier || event.altKey || event.shiftKey) return
-        const callback = event.keyCode === runtime.KeyCode.KeyS ? latest.current.onSave
-          : event.keyCode === runtime.KeyCode.KeyF ? latest.current.onOpenFind : undefined
-        if (callback) {
-          event.preventDefault()
-          event.stopPropagation()
-          // 两个宿主都不能把输入法尚未确认的组词内容保存到磁盘。
-          if (event.keyCode === runtime.KeyCode.KeyS && (composing || event.browserEvent.isComposing)) return
-          callback()
-        }
+        // Ctrl+Shift+F 也要交给宿主（宿主拿选区预填搜索框），所以不能按 shiftKey
+        // 一票否决；其余 Ctrl+Shift+X 仍然不发。
+        if (!modifier || event.altKey) return
+        const isFind = event.keyCode === runtime.KeyCode.KeyF
+        if (!isFind && event.keyCode !== runtime.KeyCode.KeyS) return
+        if (event.shiftKey && !isFind) return
+        event.preventDefault()
+        event.stopPropagation()
+        // 宿主不能把输入法尚未确认的组词内容保存到磁盘。
+        if (!isFind && (composing || event.browserEvent.isComposing)) return
+        if (isFind) latest.current.onOpenFind?.(selectionRange())
+        else latest.current.onSave?.()
       }),
     ]
     let frame = 0
