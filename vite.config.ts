@@ -70,7 +70,7 @@ export default defineConfig(({ command, mode }) => {
         fileName: (format, entryName) => (format === "es" ? `${entryName}.js` : `${entryName}.cjs`),
         cssFileName: "rain-ui",
       },
-      rollupOptions: { external: ["react", "react-dom", "react/jsx-runtime", "clsx", "lucide-react"] },
+      rollupOptions: { output: { exports: "named" }, external: ["react", "react-dom", "react/jsx-runtime", "clsx", "lucide-react"] },
       sourcemap: true,
       reportCompressedSize: true,
       /* JS 侧不产出 CSS：样式统一由 scripts/build-css.mjs 用 esbuild bundle。
